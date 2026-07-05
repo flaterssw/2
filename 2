@@ -1,0 +1,183 @@
+-- Adopt Me Visual GUI v2 - Fake Trade Simulator
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local screenGui = player:FindFirstChild("AdoptMeVisual") or Instance.new("ScreenGui")
+screenGui.Name = "AdoptMeVisual"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = screenGui:FindFirstChild("MainFrame") or Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 280, 0, 620)
+mainFrame.Position = UDim2.new(0.5, -140, 0.5, -310)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(255, 140, 0)
+stroke.Thickness = 2.5
+stroke.Parent = mainFrame
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = mainFrame
+
+-- TitleBar (draggable)
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+titleBar.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 12)
+titleCorner.Parent = titleBar
+
+local titleText = Instance.new("TextLabel")
+titleText.Size = UDim2.new(1, 0, 1, 0)
+titleText.BackgroundTransparency = 1
+titleText.Text = "Adopt Me Visual Trade"
+titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleText.TextScaled = true
+titleText.Font = Enum.Font.GothamBold
+titleText.Parent = titleBar
+
+-- === Раздел 1: Name ===
+local section1 = Instance.new("Frame")
+section1.Size = UDim2.new(1, -20, 0, 180)
+section1.Position = UDim2.new(0, 10, 0, 50)
+section1.BackgroundTransparency = 1
+section1.Parent = mainFrame
+
+local nameLabel = Instance.new("TextLabel")
+nameLabel.Size = UDim2.new(1, 0, 0, 30)
+nameLabel.Text = "Name"
+nameLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+nameLabel.TextScaled = true
+nameLabel.Font = Enum.Font.GothamBold
+nameLabel.BackgroundTransparency = 1
+nameLabel.Parent = section1
+
+-- Поле ввода ника
+local nameBox = Instance.new("TextBox")
+nameBox.Size = UDim2.new(0.65, 0, 0, 35)
+nameBox.Position = UDim2.new(0, 0, 0, 35)
+nameBox.PlaceholderText = "Введите ник..."
+nameBox.Text = ""
+nameBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+nameBox.TextColor3 = Color3.new(1,1,1)
+nameBox.Parent = section1
+
+local nameCorner = Instance.new("UICorner")
+nameCorner.CornerRadius = UDim.new(0, 8)
+nameCorner.Parent = nameBox
+
+-- Кнопка выбора игрока с сервера
+local selectBtn = Instance.new("TextButton")
+selectBtn.Size = UDim2.new(0.32, 0, 0, 35)
+selectBtn.Position = UDim2.new(0.68, 0, 0, 35)
+selectBtn.Text = "▼"
+selectBtn.BackgroundColor3 = Color3.fromRGB(255, 140, 0)
+selectBtn.TextColor3 = Color3.new(0,0,0)
+selectBtn.Parent = section1
+
+-- Кнопка Trade
+local tradeBtn = Instance.new("TextButton")
+tradeBtn.Size = UDim2.new(1, 0, 0, 45)
+tradeBtn.Position = UDim2.new(0, 0, 0, 80)
+tradeBtn.Text = "TRADE"
+tradeBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+tradeBtn.TextColor3 = Color3.new(1,1,1)
+tradeBtn.TextScaled = true
+tradeBtn.Font = Enum.Font.GothamBold
+tradeBtn.Parent = section1
+
+local tradeCorner = Instance.new("UICorner")
+tradeCorner.CornerRadius = UDim.new(0, 10)
+tradeCorner.Parent = tradeBtn
+
+-- === Симуляция инвентаря и трейда ===
+local myVisualInventory = {}  -- Визуальный инвентарь
+
+local legendaryPets = {
+    "Giraffe", "Frost Dragon", "Shadow Dragon", "Bat Dragon", "Crow", "Parrot",
+    "Owl", "T-Rex", "Kangaroo", "Unicorn", "Evil Unicorn"
+}
+
+-- Фейковый трейд
+local function startFakeTrade(targetName)
+    print("🔄 Начало визуального трейда с " .. targetName)
+    
+    -- Здесь можно открыть отдельное окно трейда (пока просто уведомление)
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "Trade Request",
+        Text = targetName .. " хочет с тобой потрейдиться!",
+        Duration = 5
+    })
+end
+
+-- Обработка кнопок
+selectBtn.MouseButton1Click:Connect(function()
+    local dropdown = Instance.new("Frame")
+    dropdown.Size = UDim2.new(0, 260, 0, 300)
+    dropdown.Position = UDim2.new(0.5, -130, 0.5, -150)
+    dropdown.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    dropdown.Parent = screenGui
+    
+    local list = Instance.new("ScrollingFrame")
+    list.Size = UDim2.new(1,0,1,0)
+    list.CanvasSize = UDim2.new(0,0,0, #Players:GetPlayers() * 30)
+    list.Parent = dropdown
+    
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player then
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(1,0,0,30)
+            btn.Text = plr.Name
+            btn.BackgroundTransparency = 0.8
+            btn.Parent = list
+            btn.MouseButton1Click:Connect(function()
+                nameBox.Text = plr.Name
+                dropdown:Destroy()
+            end)
+        end
+    end
+end)
+
+tradeBtn.MouseButton1Click:Connect(function()
+    local target = nameBox.Text
+    if target and target ~= "" then
+        startFakeTrade(target)
+    else
+        warn("Введите никнейм!")
+    end
+end)
+
+-- Drag functionality (из прошлого скрипта)
+local dragging = false
+local dragStart, startPos
+
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+print("✅ Visual Trade Simulator загружен!")
